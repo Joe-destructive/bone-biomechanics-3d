@@ -243,7 +243,7 @@ UP.comp=(t)=>{const g=GR.comp,s=CUR.step,u=g.userData;
  lab('Lamellae (sheets)',L2,V(1.3,.4,1.3),s=>s==1);lab('Fibre orientation sets strength direction',L2,V(-1.3,-.6,1.3),s=>s==1);
  lab('Haversian canal (vessels, nerves)',L3,V(0,.6,0),s=>s==2);lab('Lamellae around the canal',L3,V(.9,-.4,.4),s=>s==2);lab('Lacuna with osteocyte',L3,V(.7,.5,-.5),s=>s==2);
  lab('Cortical bone',L4,V(-1,1.2,.8),s=>s==3);lab('Cancellous bone: trabeculae',L4,V(1,1.2,.8),s=>s==3);
- UP.levels=(t)=>{L1.rotation.y+=.004;L3.rotation.y=Math.sin(t*.3)*.25+1.57;clip.constant=0;L2.children.forEach((m,i)=>{m.position.y=-.8+i*.32+Math.sin(t*1.3+i)*.04*(CUR.step==1?3:1)});L4.rotation.y=Math.sin(t*.25)*.4-.3}
+ UP.levels=(t)=>{const o3=CUR.slide===1;L1.visible=L2.visible=L4.visible=!o3;L1.rotation.y+=.004;L3.rotation.y=Math.sin(t*.3)*.25+1.57;clip.constant=0;L2.children.forEach((m,i)=>{m.position.y=-.8+i*.32+Math.sin(t*1.3+i)*.04*(CUR.step==1?3:1)});L4.rotation.y=Math.sin(t*.25)*.4-.3}
  g.userData.noScale=true;
 })();
 /* ================= CELLS (shaft wall) ================= */
@@ -456,16 +456,68 @@ function drawChart(cfg){const cv=hudCv;if(!cv)return;const dpr=Math.min(devicePi
   else if(s==1){const p=.5+.5*Math.sin(t*7);fl.position.set(.38,-.5+.0,0);fl.rotation.set(0,Math.PI/2,0);fl.material.opacity=.25+.55*p;fl.scale.setScalar(.6+.5*p)}
   else{const pull=sstep(1.2,2.6,tt)*(tt<3?1:0);belly.position.set(1.4,3.1,0);rope.position.set(.9,2.55,0);const a=V(1.4,3.1,0),b=V(.42,2.0,0);rope.position.copy(a).lerp(b,.5);rope.scale.y=a.distanceTo(b);rope.quaternion.setFromUnitVectors(V(0,1,0),a.clone().sub(b).normalize());tab.position.set(.42+pull*.45,2.0+pull*.4,0);tab.rotation.z=pull*.7}}})();
 
+/* ================= SKELETON (opening) ================= */
+(function(){const g=G('skel');
+window.__skQ=0;
+const regs=[];
+function reg(s){const m=M(IVORY,{roughness:.45,emissive:0x2b6b66,emissiveIntensity:.14,transparent:true,opacity:1});regs.push({m,s});return m}
+const mLeg=reg(0),mPel=reg(.1),mTor=reg(.22),mArm=reg(.36),mSk=reg(.5);
+const mDark=M(0x0a2a30,{roughness:.8,transparent:true,opacity:1});regs.push({m:mDark,s:.5});
+const UPV=V(0,1,0);
+function bn(a,b,r,mat,knob=1.55){a=V(...a);b=V(...b);const d=b.clone().sub(a),len=d.length();
+ const c=new THREE.Mesh(new THREE.CylinderGeometry(r,r*1.18,len,10),mat);c.position.copy(a).addScaledVector(d,.5);c.quaternion.setFromUnitVectors(UPV,d.clone().normalize());g.add(c);
+ if(knob){[a,b].forEach(p=>{const k=new THREE.Mesh(new THREE.SphereGeometry(r*knob,14,10),mat);k.position.copy(p);g.add(k)})}}
+function sph(p,r,sc,mat,rot){const m=new THREE.Mesh(new THREE.SphereGeometry(r,24,18),mat);m.position.set(...p);m.scale.set(...sc);if(rot)m.rotation.set(...rot);g.add(m);return m}
+/* skull */
+sph([0,3.05,.02],.38,[1,1.12,1.06],mSk);
+sph([0,2.78,.16],.2,[1.05,.7,.9],mSk);
+[-1,1].forEach(s=>sph([s*.14,3.03,.33],.085,[1,1,.6],mDark));
+sph([0,2.9,.38],.04,[1,1.5,.6],mDark);
+/* spine */
+for(let i=0;i<24;i++){const y=2.62-i*.135,z=-.04+.07*Math.sin(i*.28),r=.07+.05*(i/23);const v=new THREE.Mesh(new THREE.CylinderGeometry(r,r*1.06,.09,12),mTor);v.position.set(0,y,z);g.add(v);
+ if(i%1==0){const p=new THREE.Mesh(new THREE.BoxGeometry(.025,.07,.1),mTor);p.position.set(0,y,z-r-.03);g.add(p)}}
+/* ribs */
+for(const side of [-1,1])for(let i=0;i<10;i++){const y0=1.95-i*.16,w=.36+.32*Math.sin(Math.PI*(i+1.5)/11.5),pts=[];
+ for(let j=0;j<=14;j++){const f=j/14,a=f*Math.PI*.95;pts.push(V(side*(.08+w*Math.sin(a)),y0-.28*f,-.1+.56*(1-Math.cos(a))/2))}
+ g.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),26,.02,6),mTor))}
+const st=new THREE.Mesh(new THREE.BoxGeometry(.12,.85,.05),mTor);st.position.set(0,1.5,.47);g.add(st);
+/* shoulder girdle */
+for(const s of [-1,1]){bn([s*.06,2.2,.34],[s*.62,2.2,.08],.028,mTor,1.3);sph([s*.52,1.85,-.22],.3,[.9,1.2,.16],mTor,[0,s*.4,s*.25]);sph([s*.66,2.15,0],.1,[1,1,1],mArm)}
+/* arms: +x is the real humerus (placed from the bone group) */
+bn([-.66,2.15,0],[-.74,.85,0],.058,mArm);
+for(const s of [-1,1]){const ex=s*.74,wx=s*.88;
+ bn([ex,.85,.03],[wx,-.4,.1],.036,mArm,1.4);bn([ex+s*.05,.85,-.03],[wx+s*.04,-.4,.04],.03,mArm,1.4);
+ for(let f=-2;f<=2;f++)bn([wx,-.42,.08+f*.012],[wx+s*(.02+f*.03),-.82-(2-Math.abs(f))*.035,.12+f*.03],.014,mArm,1.2)}
+/* pelvis */
+for(const s of [-1,1]){sph([s*.37,-.36,0],.34,[1,.72,.3],mPel,[0,0,-s*.6]);sph([s*.3,-.78,0],.1,[1,1,1],mPel)}
+sph([0,-.6,-.1],.2,[.9,1.4,.4],mPel);
+const ring=new THREE.Mesh(new THREE.TorusGeometry(.24,.045,10,28),mPel);ring.position.set(0,-.88,.1);ring.rotation.x=1.2;g.add(ring);
+/* legs */
+for(const s of [-1,1]){const hx=s*.3,kx=s*.34,ax=s*.33;
+ bn([hx,-.78,0],[kx,-2.05,.03],.075,mLeg,1.5);
+ sph([kx,-2.08,.06],.1,[1,.7,1],mLeg);
+ bn([kx,-2.1,.02],[ax,-3.25,.0],.05,mLeg,1.4);bn([kx+s*.09,-2.12,-.01],[ax+s*.08,-3.25,-.02],.03,mLeg,1.3);
+ sph([ax,-3.4,.16],.12,[1,.55,2.2],mLeg)}
+/* fade driver */
+g.userData.f=1;
+UP.skel=(t,dt)=>{const u=g.userData,tg=CUR.cfg&&CUR.cfg.sk===0?0:1,st=dt*.45;u.f+=clamp(tg-u.f,-st,st);const q=1-u.f;window.__skQ=q;
+ regs.forEach(r=>{const op=1-sstep(r.s,r.s+.45,q);r.m.opacity=op;r.m.visible=op>.01})};
+})();
+lab('The humerus',GR.bone,V(-.9,1.4,0),()=>CUR.cfg&&CUR.cfg.hum);
+
 const B=(p,t,o={})=>Object.assign({v:{p,t,amp:.25,sx:.18,sy:0,fov:38}},o);
 const bonePose=(r,p=[0,0,0],spin=0,s=1)=>({r,p,spin,s});
 const CAM=(p,t,o={})=>Object.assign({p,t,amp:.2,sx:.18,sy:0,fov:38},o);
 const SL=[];
 function add(s){SL.push(s)}
 const ul=(arr,att)=>'<ul>'+arr.map((x,i)=>`<li${att?` data-s="${att[i]}"`:''}>${x}</li>`).join('')+'</ul>';
-add({kick:'Biomechanics I',title:'Bone Biomechanics: Why Do Bones Break?',big:1,html:`<p>Structure, mechanical properties, stress and strain, types of loading, mechanisms of fracture and Wolff's law.</p><p class="note">Use <b>&rarr;</b> to move through each step. The 3D bone moves with the topic.</p>`,steps:1,
- at:()=>({v:CAM([0,.6,12],[0,0,0],{amp:.5,sx:.2}),sh:{bone:bonePose([0,0,.35],[0,0,0],.35)},par:{},cfg:{}})});
+add({kick:'Biomechanics I',title:'Bone Biomechanics: Why Do Bones Break?',big:1,html:`<p>Structure, mechanical properties, stress and strain, types of loading, mechanisms of fracture and Wolff's law.</p><p class="note">Use <b>&rarr;</b> to move through each step. The 3D bone moves with the topic.</p>`,steps:2,
+ caps:['The skeleton: bones support the body, and every one of them is loaded.','Everything else fades away. We follow one bone, the humerus, from whole bone to crystals.'],
+ at:s=>{const SK={r:[0,0,0],p:[0,0,0],spin:0,s:1},SH=bonePose([0,0,.0616],[.7,1.5,0],0,.2167),FAR=CAM([0,0,12.6],[0,0,0],{amp:.4,sx:.2}),NEAR=CAM([0,.6,12],[0,0,0],{amp:.5,sx:.2});
+  if(s==0)return{v:FAR,sh:{skel:SK,bone:SH},par:{cut:10},cfg:{sk:1,hum:1}};
+  return{get v(){return window.__skQ>.9?NEAR:FAR},sh:{skel:SK,get bone(){return window.__skQ>.9?bonePose([0,0,.35],[0,0,0],.35):SH}},par:{cut:10},cfg:{sk:0}}}});
 add({kick:'Roadmap',title:'What we will cover',html:`<div class="agenda">${['Bone structure and composition','Mechanical properties of bone','Stress and strain','Types of loading','Mechanisms of fracture',"Wolff's law"].map((x,i)=>`<div data-go="${[2,9,11,14,15,17][i]}"><span>${i+1}</span>${x}</div>`).join('')}</div><p class="note" style="margin-top:12px">Click a topic to jump to it.</p>`,steps:1,
- at:()=>({v:CAM([0,.3,11],[0,0,0],{amp:.6,sx:.2}),sh:{bone:bonePose([.2,.4,-.9],[0,0,0],.18)},par:{},cfg:{}})});
+ at:()=>({v:CAM([15.6,3.2,7.2],[14,.3,0],{sx:.2,amp:.25}),sh:{levels:{r:[0,0,0],p:[0,0,0],spin:0,s:1}},par:{},cfg:{}})});
 add({kick:'1 · Bone structure',title:'Why do bones break?',html:`<p><b>A fracture occurs when the applied load exceeds the bone's ability to withstand the force.</b></p><h3>Mechanical functions</h3>${ul(['Support of the body','Protection of internal organs',"Attachment points for muscles, tendons and ligaments, improving muscle efficiency and body movement"])}<h3>Biological functions</h3>${ul(['Site of blood cell formation (hematopoiesis)','Reservoir of minerals for metabolic exchange','Self-repairing: changes its properties and shape in response to mechanical demand'])}`,steps:2,
  caps:['A whole humerus: the long bone we will open up.','Cut open: a hollow shaft (marrow cavity) with a cancellous end.'],
  at:s=>s==0?{v:CAM([0,.4,12.5],[0,0,0],{sx:.2}),sh:{bone:bonePose([0,.5,.2])},par:{cut:10},cfg:{}}
