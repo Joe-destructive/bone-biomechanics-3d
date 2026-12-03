@@ -39,13 +39,13 @@ canvas#gl{position:fixed;inset:0;width:100%;height:100%;display:block}
 #dots{display:flex;gap:7px;margin-top:12px}
 #dots i{width:26px;height:5px;border-radius:3px;background:rgba(13,59,65,.18);transition:.4s;cursor:pointer}
 #dots i.on{background:var(--copper);width:44px}
-#hud{position:fixed;right:2.4vw;bottom:9vh;width:min(44vw,640px);height:min(36vh,300px);border-radius:18px;background:rgba(6,34,40,.72);border:1px solid rgba(240,184,74,.35);backdrop-filter:blur(10px);padding:12px 14px;color:var(--cream);opacity:0;transform:translateY(20px);transition:.5s;pointer-events:none}
+#hud{position:fixed;right:2.4vw;bottom:76px;width:min(44vw,640px);height:min(32vh,270px);border-radius:18px;background:rgba(6,34,40,.72);border:1px solid rgba(240,184,74,.35);backdrop-filter:blur(10px);padding:12px 14px;color:var(--cream);opacity:0;transform:translateY(20px);transition:.5s;pointer-events:none}
 #hud.on{opacity:1;transform:none;pointer-events:auto}
 #hud canvas{width:100%;height:100%;display:block}
 #hud .row{position:absolute;left:14px;right:14px;bottom:10px;display:flex;align-items:center;gap:12px;font-size:13px}
 #hud input[type=range]{flex:1;accent-color:var(--copper)}
 #hud .ro{position:absolute;right:16px;top:10px;font-size:13px;text-align:right;line-height:1.5;color:var(--gold);font-weight:600}
-#bar{position:fixed;left:0;right:0;bottom:0;height:46px;display:flex;align-items:center;justify-content:space-between;padding:0 3.2vw;color:rgba(246,239,224,.75);font-size:12.5px;letter-spacing:.06em;z-index:5}
+#bar{position:fixed;left:0;right:0;bottom:0;height:46px;pointer-events:none;display:flex;align-items:center;justify-content:space-between;padding:0 3.2vw;color:rgba(246,239,224,.75);font-size:12.5px;letter-spacing:.06em;z-index:5}
 #prog{position:absolute;left:0;top:0;height:3px;background:linear-gradient(90deg,var(--teal),var(--copper));width:0;transition:width .6s cubic-bezier(.2,.8,.2,1)}
 #bar kbd{background:rgba(246,239,224,.14);border-radius:5px;padding:1px 7px;margin:0 2px}
 #nav{position:fixed;top:0;bottom:46px;width:10vw;z-index:4;cursor:pointer}
@@ -56,15 +56,46 @@ canvas#gl{position:fixed;inset:0;width:100%;height:100%;display:block}
 #start p{opacity:.75}
 @media (max-width:900px){#card{width:92vw;left:4vw;top:4vh;transform:none;max-height:52vh}#card.out{transform:translateX(-30px)}#hud{width:92vw;right:4vw}}
 
-.tb{position:fixed;z-index:8;bottom:56px;width:60px;height:60px;border-radius:50%;border:1.5px solid rgba(240,184,74,.6);background:rgba(6,34,40,.72);color:#f6efe0;font-size:34px;line-height:1;cursor:pointer;backdrop-filter:blur(8px);touch-action:manipulation;-webkit-tap-highlight-color:transparent;display:flex;align-items:center;justify-content:center;padding:0 0 4px}
+.tb{position:fixed;z-index:8;bottom:4px;width:60px;height:60px;border-radius:50%;border:1.5px solid rgba(240,184,74,.6);background:rgba(6,34,40,.72);color:#f6efe0;font-size:34px;line-height:1;cursor:pointer;backdrop-filter:blur(8px);touch-action:manipulation;-webkit-tap-highlight-color:transparent;display:flex;align-items:center;justify-content:center;padding:0 0 4px}
 .tb:active{background:rgba(201,118,61,.8)}
-#bprev{right:calc(3vw + 76px)}#bnext{right:3vw}#bfs{right:calc(3vw + 152px);font-size:24px;padding:0;width:48px;height:48px;bottom:62px}
+#bprev{right:calc(3vw + 76px)}#bnext{right:3vw}#bfs{right:calc(3vw + 152px);font-size:24px;padding:0;width:48px;height:48px;bottom:10px}
 #bprev,#bnext,#bfs{opacity:.0;pointer-events:none;transition:opacity .4s}
 body.touch #bprev,body.touch #bnext,body.touch #bfs{opacity:1;pointer-events:auto}
 body.touch .kh{display:none}
 body.touch #dots i{height:12px;width:34px}body.touch #dots i.on{width:56px}
 body.touch #nav{width:7vw}
 html,body{touch-action:manipulation;overscroll-behavior:none;-webkit-user-select:none;user-select:none}
+
+body.port .tb,body.touch .tb{opacity:1;pointer-events:auto}
+body.port .kh{display:none}
+body.port #bar{height:64px}
+body.port .tb{width:52px;height:52px;bottom:6px}
+body.port #bprev{right:calc(3vw + 64px)}body.port #bfs{right:calc(3vw + 128px);width:44px;height:44px;bottom:10px}
+body.port #hint{top:10px}
+body.port #nav{display:none}
+body.port #vig{display:none}
+body.port #card{left:3vw;right:3vw;width:auto;top:calc(var(--sh) + var(--hh) + 6px);bottom:72px;max-height:none;transform:none;padding:14px 18px 12px;border-radius:18px;display:flex;flex-direction:column}
+body.port #card.out{transform:translateY(16px)}
+body.port #card:before{width:140px;height:140px;right:-50px;top:-50px}
+body.port #ttl{font-size:clamp(20px,5vw,30px);margin-bottom:8px}
+body.port #ttl.big{font-size:clamp(24px,6.4vw,38px)}
+body.port #kick{margin-bottom:5px}
+body.port #body{flex:1 1 auto;min-height:0;max-height:none;font-size:clamp(13.5px,2.4vw,17px);overflow-y:auto;scrollbar-width:thin;-webkit-overflow-scrolling:touch;touch-action:pan-y}
+body.port #cap{flex:none;font-size:clamp(13px,2.2vw,15.5px);margin-top:8px}
+body.port #dots{flex:none;margin-top:8px}
+body.port #hud{left:3vw;right:3vw;width:auto;top:calc(var(--sh) + 4px);bottom:auto;height:calc(var(--hh) - 6px);padding:8px 10px}
+body.port .agenda{grid-template-columns:1fr}
+@media (max-height:520px) and (min-aspect-ratio:1/1){
+ #card{max-height:none;top:10px;bottom:54px;transform:none;padding:12px 18px 10px;display:flex;flex-direction:column;width:min(44vw,540px)}#card.out{transform:translateX(-30px)}
+ #ttl{font-size:clamp(18px,4.4vh,26px);margin-bottom:6px}#ttl.big{font-size:clamp(22px,6vh,34px)}
+ #kick{font-size:10.5px;margin-bottom:4px}
+ #body{flex:1 1 auto;min-height:0;max-height:none;font-size:clamp(11.5px,3.3vh,14px);line-height:1.4;touch-action:pan-y}
+ #cap{flex:none;font-size:11.5px;margin-top:6px;padding:5px 10px}#dots{flex:none;margin-top:6px}
+ #hud{bottom:58px;height:min(34vh,150px);width:min(40vw,460px)}
+ .tb{width:44px;height:44px;font-size:28px;bottom:6px}#bprev{right:calc(3vw + 52px)}#bfs{right:calc(3vw + 104px);width:40px;height:40px}
+ #bar{height:44px}
+}
+.lab.fl{transform:translate(calc(-100% - 14px),-50%)}.lab.fl:before{left:auto;right:-14px}.lab.fl:after{left:auto;right:-18px}
 </style></head><body>
 <canvas id="gl"></canvas><div id="vig"></div><div id="labels"></div>
 <div id="card"><div id="kick"></div><h1 id="ttl"></h1><div id="body"></div><div id="cap"></div><div id="dots"></div></div>
@@ -86,6 +117,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
 
 </script>
 <script>
+const ST={w:innerWidth,h:innerHeight,port:false};
 "use strict";
 const Q=new URLSearchParams(location.search), SNAP=Q.has('snap');
 const V=(x,y,z)=>new THREE.Vector3(x,y,z), V2=(x,y)=>new THREE.Vector2(x,y);
@@ -111,7 +143,7 @@ g.setAttribute('position',new THREE.BufferAttribute(a,3));const p=new THREE.Poin
 /* labels */
 const labBox=document.getElementById('labels'),LABS=[];
 function lab(text,obj,local,pred){const el=document.createElement('div');el.className='lab';el.textContent=text;labBox.appendChild(el);const o={el,obj,local:local.clone(),pred,tmp:new THREE.Vector3()};LABS.push(o);return o}
-function updLabs(){const w=innerWidth,h=innerHeight;for(const l of LABS){let on=false;{let o=l.obj,vis=true,top=o;while(o){if(!o.visible)vis=false;top=o;if(o.parent===root)break;o=o.parent}if(vis&&top.scale.x>.5)on=!!l.pred(CUR.step)}if(on){l.tmp.copy(l.local);l.obj.localToWorld(l.tmp);l.tmp.project(camera);if(l.tmp.z>1||Math.abs(l.tmp.x)>1.05||Math.abs(l.tmp.y)>1.05)on=false;else{l.el.style.left=((l.tmp.x+1)/2*w)+'px';l.el.style.top=((1-l.tmp.y)/2*h)+'px'}}
+function updLabs(){const w=ST.w,h=ST.h;for(const l of LABS){let on=false;{let o=l.obj,vis=true,top=o;while(o){if(!o.visible)vis=false;top=o;if(o.parent===root)break;o=o.parent}if(vis&&top.scale.x>.5)on=!!l.pred(CUR.step)}if(on){l.tmp.copy(l.local);l.obj.localToWorld(l.tmp);l.tmp.project(camera);if(l.tmp.z>1||Math.abs(l.tmp.x)>1.05||Math.abs(l.tmp.y)>1.05)on=false;else{{let x=(l.tmp.x+1)/2*w;const ow=l.el.offsetWidth;let fl=false;if(x+ow+22>w){if(x-ow-22>=4)fl=true;else x=Math.max(4,w-ow-22)}l.el.classList.toggle('fl',fl);l.el.style.left=x+'px'}l.el.style.top=((1-l.tmp.y)/2*h)+'px'}}
 l.el.classList.toggle('on',on)}}
 /* geometry helpers */
 function rods(n,gen,mat,rad=.012){const g=new THREE.CylinderGeometry(rad,rad,1,5);const m=new THREE.InstancedMesh(g,mat,n),d=new THREE.Object3D(),up=V(0,1,0);
@@ -505,13 +537,13 @@ function stepUI(){const sl=SL[CUR.slide],k=CUR.step;$('dots').querySelectorAll('
  if(sl.dim){const hs=sl.hl[k]||[];$('body').querySelectorAll('[data-s]').forEach(e=>e.classList.toggle('hl',hs.includes(+e.dataset.s)));const f=$('body').querySelector('.hl');if(f)f.scrollIntoView({block:'nearest',behavior:'smooth'})}
  const c=$('cap');if(sl.caps){c.textContent=sl.caps[k];c.classList.add('show')}else c.classList.remove('show')}
 function hudBuild(sl){const h=$('hud');MAN.dens=undefined;MAN.load=undefined;MAN.stress=undefined;hudKind=sl.hud||null;
- if(!sl.hud){h.classList.remove('on');return}
+ if(!sl.hud){h.classList.remove('on');window.hudOnFlag=0;layout();return}
  if(sl.hud==='chartG'||sl.hud==='chartC')hudSetup('<canvas></canvas>');
  else{const nm={dens:['Bone density',.6,3,.05,1.2],stress:['Applied stress',.1,1,.01,.6],load:['Mechanical load',.1,2,.05,1]}[sl.hud];
   hudSetup(`<div class="ro" id="ro"></div><canvas style="height:62%"></canvas><div class="row"><span>${nm[0]}</span><input id="sl" type="range" min="${nm[1]}" max="${nm[2]}" step="${nm[3]}" value="${nm[4]}"><span id="sv"></span></div>`);
   const s=$('sl');s.oninput=()=>{MAN[sl.hud]=+s.value};
   if(sl.hud==='load'){const ro=$('ro');}}
- h.classList.add('on')}
+ h.classList.add('on');window.hudOnFlag=1;layout()}
 let hudKind=null;
 function setTarget(){const sl=SL[CUR.slide];CUR.tg=sl.at(CUR.step);CUR.cfg=CUR.tg.cfg||{};SS.tau=0;MAN.load=undefined;if(MAN.stress!==undefined&&sl.hud==='stress'){const s=$('sl');if(s)s.value=CUR.tg.par.stress;MAN.stress=undefined}
  if(sl.hud==='load'){const s=$('sl');if(s)s.value=CUR.tg.par.load}}
@@ -535,14 +567,20 @@ addEventListener('touchend',e=>{if(!tok)return;const dx=e.changedTouches[0].clie
 if(matchMedia('(pointer:coarse)').matches)document.body.classList.add('touch');
 $('bnext').onclick=()=>next();$('bprev').onclick=()=>prev();
 $('bfs').onclick=()=>{const d=document,r=d.documentElement;if(d.fullscreenElement||d.webkitFullscreenElement)(d.exitFullscreen||d.webkitExitFullscreen).call(d);else(r.requestFullscreen||r.webkitRequestFullscreen||(()=>{})).call(r)};
-function resize(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}
+function layout(){const w=innerWidth,h=innerHeight,port=w<h||w<600,hudOn=!!(window.hudOnFlag);
+ const sh=port?Math.round(h*(hudOn?.30:.40)):h,hh=port&&hudOn?Math.round(h*.25):0;
+ ST.w=w;ST.h=sh;ST.port=port;document.body.classList.toggle('port',port);
+ const r=document.documentElement.style;r.setProperty('--sh',sh+'px');r.setProperty('--hh',hh+'px');
+ const gl=renderer.domElement;gl.style.height=sh+'px';$('labels').style.height=sh+'px';
+ renderer.setSize(w,sh,false);camera.aspect=w/sh;camera.updateProjectionMatrix()}
+function resize(){layout()}
 addEventListener('resize',resize);resize();
 const E2=new THREE.Euler();
 function frame(dt){T+=dt;const tg=CUR.tg;if(!tg)return;const k=SNAP?1:1-Math.exp(-dt*4),kc=SNAP?1:1-Math.exp(-dt*2.4);
  Object.keys(DEF).concat(['stress']).forEach(n=>{const d=n==='stress'?.5:DEF[n];const target=MAN[n]!==undefined?MAN[n]:(tg.par[n]!==undefined?tg.par[n]:d);P[n]=P[n]===undefined?target:P[n]+(target-P[n])*k});
  const v=tg.v;view.p.lerp(V(...v.p),kc);view.t.lerp(V(...v.t),kc);view.fov+=(v.fov-view.fov)*kc;view.sx+=(v.sx-view.sx)*kc;view.sy+=(v.sy-view.sy)*kc;
  camera.position.set(view.p.x+Math.sin(T*.21)*v.amp,view.p.y+Math.cos(T*.17)*v.amp*.5,view.p.z);camera.lookAt(view.t);camera.fov=view.fov;
- const W=innerWidth,H=innerHeight;if(innerWidth<900)camera.clearViewOffset();else camera.setViewOffset(W,H,-W*view.sx,H*view.sy,W,H);camera.updateProjectionMatrix();
+ const W=ST.w,H=ST.h;if(ST.port)camera.clearViewOffset();else camera.setViewOffset(W,H,-W*view.sx,H*view.sy,W,H);camera.updateProjectionMatrix();
  for(const n in GR){const g=GR[n],u=g.userData,pose=tg.sh[n],on=!!pose;if(!u.p||!u.r)throw new Error("bad group "+n+" "+Object.keys(u));u.vis+=((on?1:0)-u.vis)*(SNAP?1:1-Math.exp(-dt*5));g.visible=u.vis>.02;
   const pp=pose||{r:[0,0,0],p:[0,0,0],spin:0,s:1};u.p.lerp(V(...pp.p),k);u.r.lerp(V(...pp.r),k);u.spin+=((pp.spin||0)-u.spin)*k;
   if(!pp.spin&&u.spin<.01){u.ang-=Math.round(u.ang/6.2832)*6.2832;u.ang*=1-k*.9}else u.ang+=u.spin*dt;
