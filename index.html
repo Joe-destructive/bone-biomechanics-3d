@@ -500,7 +500,9 @@ for(const s of [-1,1]){const hx=s*.3,kx=s*.34,ax=s*.33;
  sph([ax,-3.4,.16],.12,[1,.55,2.2],mLeg)}
 /* fade driver */
 g.userData.f=1;
-UP.skel=(t,dt)=>{const u=g.userData,tg=CUR.cfg&&CUR.cfg.sk===0?0:1,st=dt*.45;u.f+=clamp(tg-u.f,-st,st);const q=1-u.f;window.__skQ=q;
+UP.skel=(t,dt)=>{const u=g.userData,tg=CUR.cfg&&CUR.cfg.sk===0?0:1,st=dt*.62;u.f+=clamp(tg-u.f,-st,st);const q=1-u.f;window.__skQ=q;
+ {const A=4*Math.PI*(q<.5?4*q*q*q:1-Math.pow(-2*q+2,3)/2),m=sstep(.5,1,q);g.rotation.y=A;
+  if((q>0||CUR.cfg&&CUR.cfg.sk===0)&&q<.999){const b=GR.bone,bu=b.userData,x=.7*Math.cos(A)*(1-m),z=-.7*Math.sin(A)*(1-m),y=1.5*(1-m),sc=.2167+(1-.2167)*m,rz=.0616+(.35-.0616)*m;bu.p.set(x,y,z);bu.r.set(0,0,rz);bu.ang=A;bu.spin=0;b.position.set(x,y,z);b.rotation.set(0,A,rz);b.scale.setScalar(sc)}}
  regs.forEach(r=>{const op=1-sstep(r.s,r.s+.45,q);r.m.opacity=op;r.m.visible=op>.01})};
 })();
 lab('The humerus',GR.bone,V(-.9,1.4,0),()=>CUR.cfg&&CUR.cfg.hum);
@@ -515,7 +517,8 @@ add({kick:'Biomechanics I',title:'Bone Biomechanics: Why Do Bones Break?',big:1,
  caps:['The skeleton: bones support the body, and every one of them is loaded.','Everything else fades away. We follow one bone, the humerus, from whole bone to crystals.'],
  at:s=>{const SK={r:[0,0,0],p:[0,0,0],spin:0,s:1},SH=bonePose([0,0,.0616],[.7,1.5,0],0,.2167),FAR=CAM([0,0,12.6],[0,0,0],{amp:.4,sx:.2}),NEAR=CAM([0,.6,12],[0,0,0],{amp:.5,sx:.2});
   if(s==0)return{v:FAR,sh:{skel:SK,bone:SH},par:{cut:10},cfg:{sk:1,hum:1}};
-  return{get v(){return window.__skQ>.9?NEAR:FAR},sh:{skel:SK,get bone(){return window.__skQ>.9?bonePose([0,0,.35],[0,0,0],.35):SH}},par:{cut:10},cfg:{sk:0}}}});
+  const MID=CAM([0,.7,7.6],[0,.6,0],{amp:.15,sx:.2});
+  return{get v(){const q=window.__skQ||0;return q>.9?NEAR:q>.02?MID:FAR},sh:{skel:SK,bone:bonePose([0,0,.35],[0,0,0],.35)},par:{cut:10},cfg:{sk:0}}}});
 add({kick:'Roadmap',title:'What we will cover',html:`<div class="agenda">${['Bone structure and composition','Mechanical properties of bone','Stress and strain','Types of loading','Mechanisms of fracture',"Wolff's law"].map((x,i)=>`<div data-go="${[2,9,11,14,15,17][i]}"><span>${i+1}</span>${x}</div>`).join('')}</div><p class="note" style="margin-top:12px">Click a topic to jump to it.</p>`,steps:1,
  at:()=>({v:CAM([15.6,3.2,7.2],[14,.3,0],{sx:.2,amp:.25}),sh:{levels:{r:[0,0,0],p:[0,0,0],spin:0,s:1}},par:{},cfg:{}})});
 add({kick:'1 · Bone structure',title:'Why do bones break?',html:`<p><b>A fracture occurs when the applied load exceeds the bone's ability to withstand the force.</b></p><h3>Mechanical functions</h3>${ul(['Support of the body','Protection of internal organs',"Attachment points for muscles, tendons and ligaments, improving muscle efficiency and body movement"])}<h3>Biological functions</h3>${ul(['Site of blood cell formation (hematopoiesis)','Reservoir of minerals for metabolic exchange','Self-repairing: changes its properties and shape in response to mechanical demand'])}`,steps:2,
